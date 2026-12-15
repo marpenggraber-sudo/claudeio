@@ -1,6 +1,7 @@
-"""工具函数集（对应原 MusicTools @Tool）。
+"""工具函数集（对应原 MusicTools）。
 
-阶段二 LangGraph 编排会直接复用这些函数；它们也可被 future 的真 tool-calling 使用。
+普通函数：由 LangGraph 节点按意图分支手动调用（行为保真路径）；
+LLM 自主调用的 @tool 版本见 app/agent_tools.py。
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from app import netease
 from app.cache_store import RedisCache
 from app.schemas import MusicSongDto
 from app.services import auth
+from app.services import history as history_service
 from app.store import get_auth_cookie, cache_recommend, get_cached_recommend
 
 log = logging.getLogger(__name__)
@@ -35,6 +37,20 @@ def search_songs(session: Session, cache: RedisCache, keywords: str, music_user_
     if music_user_id is not None:
         cache_recommend(session, cache, music_user_id, songs)
     return songs
+
+
+def search_and_filter(
+    session: Session, cache: RedisCache, keywords: str, music_user_id: int, limit: int
+) -> list[MusicSongDto]:
+    """搜索 → 过滤最近完整听过的 20 首 → 限量 → 缓存为当前歌单（对应原 search 分支的搜索段）。"""
+    songs = search_songs(session, cache, keywords, music_user_id)
+    if not songs:
+        return []
+    recent_ids = history_service.get_recent_song_ids(session, music_user_id, 20)
+    filtered = [s for s in songs if s.id not in recent_ids] or songs
+    limited = filtered[:limit]
+    cache_recommend(session, cache, music_user_id, limited)
+    return limited
 
 
 def get_play_url(session: Session, cache: RedisCache, song_id: int, music_user_id: int | None) -> str | None:

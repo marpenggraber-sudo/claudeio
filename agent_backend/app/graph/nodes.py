@@ -17,17 +17,12 @@ from app.graph import intents
 from app.graph.classify import IntentResult, classify
 from app.graph.prompts import (
     MUSIC_MEMORY_RULES,
-    PLAY_KEYWORD_EXTRACT_PROMPT,
-    PLAY_KEYWORD_REPLY_RULES,
-    SEARCH_DETECT_PROMPT,
-    SEARCH_EXTRACT_PROMPT,
-    SEARCH_FAIL_SUFFIX,
-    SEARCH_REPLY_RULES,
     SWITCH_EXTRACT_PROMPT,
     PLAYER_EXTRACT_PROMPT,
     build_system_prompt,
 )
 from app.graph.state import ChatState
+from app.graph.agent import run_music_agent
 from app.models import AgentConversation
 from app.rag import format_knowledge_context, retrieve_relevant_knowledge
 from app.schemas import MusicSongDto
@@ -38,6 +33,7 @@ from app.store import (
     clear_pending_switch_account,
     find_user_by_music_user_id,
     get_cached_conversation_history,
+    get_cached_recommend,
     get_pending_switch_account,
     save_conversation,
 )
@@ -192,96 +188,44 @@ def extract_recent_songs(rows: list, limit: int) -> list[MusicSongDto]:
 
 def search(state: ChatState, config: RunnableConfig) -> dict[str, Any]:
     session, cache = _ctx(config)
-    user_id, message, system_prompt = state["user_id"], state["message"], state["system_prompt"]
+    user_id, message = state["user_id"], state["message"]
     conversation_history = state.get("history", "")
 
-    # 是否有可用于推荐的播放历史
-    has_play_history = history_service.has_recommendation_history(session, user_id)
-
-    # recommend vs search
-    request_type = llm.generate(SEARCH_DETECT_PROMPT.format(message=message)).strip().lower()
-    log.info("[Recommend] 请求类型: userId=%s, requestType=%s", user_id, request_type)
-
-    # 关键词/数量提取
-    extracted = llm.generate(
-        SEARCH_EXTRACT_PROMPT.format(
-            history=conversation_history if conversation_history.strip() else "（无对话历史）",
-            message=message,
-        )
-    ).strip()
-    log.info("[Recommend] AI 提取搜索关键词: userId=%s, extracted=%s", user_id, extracted)
-
-    keywords, limit = _parse_keywords_limit(extracted)
+    # 预筛阶段（代码确定性执行）：约束提取 + 个性化关键词兜底
     recommendation_constraint = extract_recommendation_constraint(message)
-
-    # recommend + generic → 个性化/默认关键词
-    user_preference_context = ""
-    if request_type == "recommend" and keywords.lower() == "generic":
-        if recommendation_constraint:
-            keywords = recommendation_constraint
-        elif has_play_history:
-            recommend_keywords = history_service.get_recommendation_keywords(session, user_id)
-            if recommend_keywords:
-                keywords = recommend_keywords[0]
-                top_artists = history_service.find_top_artists(session, user_id, limit=3)
-                user_preference_context = "用户最喜欢的艺术家：" + "、".join(p.artist for p in top_artists)
-            else:
-                keywords = "热门音乐"
-        else:
-            keywords = "热门音乐"
-
-    log.info("[Recommend] 最终搜索关键词: userId=%s, keywords=%s, limit=%s", user_id, keywords, limit)
-
-    songs = tools.search_songs(session, cache, keywords, user_id)
-    log.info("[Recommend] 搜索完成: userId=%s, keywords=%s, resultCount=%s", user_id, keywords, len(songs))
-
-    if not songs:
-        reply = llm.generate(
-            system_prompt + "\n用户：" + message
-            + "\n\n搜索关键词：" + keywords
-            + "\n搜索结果：未找到歌曲或音乐服务暂时不可用"
-            + "\n\n" + SEARCH_FAIL_SUFFIX
-        )
-        return {"reply": reply, "songs": []}
-
-    # 过滤最近完整听过的 20 首（推荐多样性）
-    recent_song_ids = history_service.get_recent_song_ids(session, user_id, 20)
-    filtered = [s for s in songs if s.id not in recent_song_ids]
-    if not filtered:
-        log.info("[Recommend] 过滤后无可用歌曲，使用原始结果: userId=%s", user_id)
-        filtered = songs
-
-    limited = filtered[:limit]
-    cache_recommend(session, cache, user_id, limited)
-
-    reply_prompt = (
-        system_prompt + "\n用户：" + message
-        + "\n\n搜索关键词：" + keywords
-        + "\n找到的歌曲数量：" + str(len(limited))
+    has_play_history = history_service.has_recommendation_history(session, user_id)
+    recommend_keywords = (
+        history_service.get_recommendation_keywords(session, user_id) if has_play_history else []
     )
-    if user_preference_context:
-        reply_prompt += "\n\n" + user_preference_context
+    top_artists = history_service.find_top_artists(session, user_id, limit=3)
+
+    # 组装任务上下文：关键词的最终选择交给模型在工具循环里决定
+    task = f"用户当前消息：{message}\n\n对话历史：\n{conversation_history or '（无对话历史）'}\n"
     if recommendation_constraint:
-        reply_prompt += "\n\n用户本次明确要求：" + recommendation_constraint
-    reply_prompt += SEARCH_REPLY_RULES
+        task += f"\n用户本次明确要求：{recommendation_constraint}（搜索关键词必须满足此要求）\n"
+    if not recommendation_constraint and recommend_keywords:
+        task += f"\n用户偏好（用户泛泛地要推荐时，优先用第一个关键词）：{'、'.join(recommend_keywords)}\n"
+        task += f"用户最喜欢的艺术家：{'、'.join(p.artist for p in top_artists)}\n"
+    task += (
+        "\n请完成搜索/推荐任务：\n"
+        "- 如果用户明确提到歌名或歌手，用它作为关键词\n"
+        "- 如果用户提到场景/风格/心情/语言，提取为关键词（优先满足上面标注的明确要求）\n"
+        "- 如果用户只是泛泛地说推荐/来点音乐，没有历史偏好时用'热门音乐'\n"
+        "- 数量按用户要求，没说就默认 5 首\n"
+        "- 上下文里出现'再来点'等延续表达时，参考对话历史里的场景延续关键词\n"
+        "调用 search_songs 工具完成搜索，然后按系统规则回复一句话。"
+    )
+    log.info("[AgentSearch] userId=%s 进入工具循环, constraint=%s", user_id, recommendation_constraint or "无")
 
-    reply = llm.generate(reply_prompt)
-    log.info("[Recommend] agent 推荐回复: userId=%s", user_id)
-    return {"reply": reply, "songs": limited}
+    reply = run_music_agent(task, _agent_config(config, user_id))
+    log.info("[AgentSearch] userId=%s 循环完成, reply=%s", user_id, reply[:50])
 
+    if not reply:
+        reply = "暂时没有找到合适的歌曲，可能是网络问题或服务暂时不可用，建议稍后再试。"
 
-def _parse_keywords_limit(extracted: str) -> tuple[str, int]:
-    """解析 关键词|数量 协议（数量上限 20，默认 5）。"""
-    limit = 5
-    if "|" in extracted:
-        parts = extracted.split("|")
-        keywords = parts[0].strip()
-        try:
-            limit = min(int(parts[1].strip()), 20)
-        except ValueError:
-            log.warning("无法解析数量，使用默认值5")
-        return keywords, limit
-    return extracted, limit
+    # 工具会把最终歌单写入缓存，这里取出随响应返回给前端
+    songs = get_cached_recommend(session, cache, user_id)
+    return {"reply": reply, "songs": songs}
 
 
 def extract_recommendation_constraint(message: str | None) -> str:
@@ -335,30 +279,33 @@ def play_by_index(state: ChatState, config: RunnableConfig) -> dict[str, Any]:
 
 def play_by_keyword(state: ChatState, config: RunnableConfig) -> dict[str, Any]:
     session, cache = _ctx(config)
-    user_id, message, system_prompt = state["user_id"], state["message"], state["system_prompt"]
+    user_id, message = state["user_id"], state["message"]
+    conversation_history = state.get("history", "")
 
-    extracted = llm.generate(PLAY_KEYWORD_EXTRACT_PROMPT.format(message=message)).strip()
-    keywords, limit = _parse_keywords_limit(extracted)
-    log.info("[PlayByKeyword] 搜索关键词: userId=%s, keywords=%s, limit=%s", user_id, keywords, limit)
-
-    songs = tools.search_songs(session, cache, keywords, user_id)
-    if not songs:
-        reply = llm.generate(
-            system_prompt + "\n用户：" + message
-            + "\n\n搜索关键词：" + keywords
-            + "\n搜索结果：未找到歌曲或音乐服务暂时不可用"
-            + "\n\n" + SEARCH_FAIL_SUFFIX
-        )
-        return {"reply": reply, "songs": []}
-
-    limited = songs[:limit]
-    reply = llm.generate(
-        system_prompt + "\n用户：" + message
-        + "\n\n搜索关键词：" + keywords
-        + "\n找到的歌曲数量：" + str(len(limited))
-        + PLAY_KEYWORD_REPLY_RULES
+    task = (
+        f"用户当前消息：{message}\n\n对话历史：\n{conversation_history or '（无对话历史）'}\n\n"
+        "用户想播放一首具体的歌。请从消息和历史里提取歌名/歌手作为关键词，"
+        "调用 search_songs 工具搜索（用户明确要求数量就带上 limit 参数），"
+        "然后按系统规则回复一句话。"
     )
-    return {"reply": reply, "songs": limited}
+    log.info("[AgentPlayKeyword] userId=%s 进入工具循环", user_id)
+
+    reply = run_music_agent(task, _agent_config(config, user_id))
+    if not reply:
+        reply = "暂时没有找到这首歌，可能是网络问题或服务暂时不可用，建议稍后再试。"
+
+    songs = get_cached_recommend(session, cache, user_id)
+    return {"reply": reply, "songs": songs}
+
+
+def _agent_config(config: RunnableConfig, user_id: int) -> dict:
+    """给子 Agent 的 config：补上工具需要的 user_id（session/cache 原样透传）。"""
+    merged = dict(config or {})
+    merged["configurable"] = {
+        **((config or {}).get("configurable") or {}),
+        "user_id": user_id,
+    }
+    return merged
 
 
 def logout(state: ChatState, config: RunnableConfig) -> dict[str, Any]:
