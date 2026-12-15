@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from langgraph.graph import END, StateGraph
 
-from app.graph import intents, nodes
+from app.graph import nodes
 from app.graph.state import ChatState
 
 _HANDLER_NODES = (

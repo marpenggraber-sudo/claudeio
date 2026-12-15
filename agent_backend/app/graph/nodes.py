@@ -16,8 +16,6 @@ from app.cache_store import RedisCache
 from app.graph import intents
 from app.graph.classify import IntentResult, classify
 from app.graph.prompts import (
-    GREETING_KEYWORDS_PROMPT,
-    GREETING_PROMPT,
     MUSIC_MEMORY_RULES,
     PLAY_KEYWORD_EXTRACT_PROMPT,
     PLAY_KEYWORD_REPLY_RULES,

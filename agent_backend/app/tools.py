@@ -92,7 +92,3 @@ def set_volume(volume: int, music_user_id: int | None) -> str:
     if volume < 0 or volume > 100:
         return "error:音量必须在0-100之间"
     return f"set_volume:{volume}"
-
-
-def get_player_status(music_user_id: int | None) -> str:
-    return "get_status"

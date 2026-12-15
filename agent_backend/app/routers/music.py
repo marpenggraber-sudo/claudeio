@@ -68,21 +68,19 @@ def play_url(
     return PlayUrlResponse(song_id=song_id, url=url)
 
 
-@router.get("/cache-song-id", response_model=int)
+@router.get("/cache-song-id", response_model=int | None)
 def cache_song_id(
     index: int,
     user_id: int = Query(alias="userId"),
     session: Session = Depends(get_db),
-) -> int:
-    """按 1-based 序号返回裸 songId；非法请求返回 400（对应前端兜底逻辑）。"""
-    song_id = tools.get_song_from_cache(session, get_cache(), index, user_id)
-    if song_id is None:
-        raise HTTPException(status_code=400, detail="缓存中不存在该序号的歌曲")
-    return song_id
+) -> int | None:
+    """按 1-based 序号返回裸 songId；越界/非法返回 null（与原版一致）。"""
+    return tools.get_song_from_cache(session, get_cache(), index, user_id)
 
 
 @router.get("/lyric/new")
-def lyric(id: int, session: Session = Depends(get_db)) -> dict:
+def lyric(id: int) -> dict:
+    """歌词透传（不依赖数据库，与原版一致）。"""
     return netease.get_lyric(id)
 
 
@@ -129,6 +127,13 @@ def get_play_history(user_id: int = Query(alias="userId"), session: Session = De
         )
         for r in rows
     ]
+
+
+@router.delete("/play-history")
+def clear_play_history(user_id: int = Query(alias="userId"), session: Session = Depends(get_db)) -> dict:
+    """清空播放历史（前端"清空记录"按钮，原 Java 版未实现的端点）。"""
+    history.clear_history(session, user_id)
+    return {"success": True, "message": "播放历史已清空"}
 
 
 @router.get("/user-preference")

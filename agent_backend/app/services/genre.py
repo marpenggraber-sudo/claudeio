@@ -10,6 +10,7 @@ import logging
 import re
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeoutError
+from datetime import timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -145,6 +146,4 @@ def batch_load_genres(
 
 
 def _cache_to_redis(cache: RedisCache, song_id: int, genre: str) -> None:
-    from datetime import timedelta
-
     cache.set_string(genre_key(song_id), genre, timedelta(days=30))

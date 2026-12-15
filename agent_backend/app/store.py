@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import json
 import logging
 from datetime import datetime, timedelta
 
@@ -162,10 +163,6 @@ def get_cached_conversation_history(
     ]
 
 
-def clear_conversation_cache(cache: RedisCache, music_user_id: int) -> None:
-    cache.delete(cache_store.conversation_history_key(music_user_id))
-
-
 # ---------- 待切换账号记忆（仅 Redis，无 DB 降级，TTL 10 分钟） ----------
 
 def cache_pending_switch_account(cache: RedisCache, music_user_id: int, account: str) -> None:
@@ -184,18 +181,13 @@ def clear_pending_switch_account(cache: RedisCache, music_user_id: int) -> None:
 
 def _dumps_songs(songs: list[MusicSongDto]) -> str:
     try:
-        return _dumps([s.model_dump(by_alias=True, exclude_none=True) for s in songs])
+        return json.dumps(
+            [s.model_dump(by_alias=True, exclude_none=True) for s in songs],
+            ensure_ascii=False,
+        )
     except Exception:  # noqa: BLE001
         return "[]"
 
 
-def _dumps(obj: object) -> str:
-    import json
-
-    return json.dumps(obj, ensure_ascii=False)
-
-
 def _loads_json(raw: str) -> list[dict]:
-    import json
-
     return json.loads(raw)

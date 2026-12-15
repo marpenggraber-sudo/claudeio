@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.rag import (
-    KnowledgeDocument,
     add_knowledge,
     create_default_knowledge,
     rebuild_index,

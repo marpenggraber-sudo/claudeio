@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 
 from sqlalchemy.orm import Session
@@ -71,13 +72,11 @@ def validate_cookie(cookie: str | None) -> bool:
 def send_captcha(phone: str | None) -> CaptchaResponse:
     if not phone or not phone.strip():
         return CaptchaResponse.fail("手机号不能为空")
-    import re
-
     if not re.match(PHONE_PATTERN, phone):
         return CaptchaResponse.fail("手机号格式错误")
     response = netease.send_captcha(phone)
-    result = netease.parse_captcha_sent_response(response)
-    return CaptchaResponse(success=result.success, message=result.message)
+    success, message = netease.parse_captcha_sent_response(response)
+    return CaptchaResponse(success=success, message=message)
 
 
 def login_with_captcha(phone: str | None, captcha: str | None) -> NeteaseCookieResponse:
@@ -85,8 +84,6 @@ def login_with_captcha(phone: str | None, captcha: str | None) -> NeteaseCookieR
         return NeteaseCookieResponse.fail("手机号不能为空")
     if not captcha or not captcha.strip():
         return NeteaseCookieResponse.fail("验证码不能为空")
-    import re
-
     if not re.match(PHONE_PATTERN, phone):
         return NeteaseCookieResponse.fail("手机号格式错误")
     response = netease.login_by_captcha(phone, captcha)

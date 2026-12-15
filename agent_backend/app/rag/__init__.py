@@ -32,6 +32,8 @@ EMBEDDING_MODEL_NAME = "BAAI/bge-small-zh-v1.5"
 _embedding_model = None
 # 内存向量索引：[{doc_id, title, type, text, vector(384,)}]
 _index: list[dict] = []
+# 是否已完成全量加载（与索引是否为空分开判断，避免 add 先于全量加载导致漏加载）
+_initialized = False
 _lock = threading.Lock()
 
 
@@ -111,6 +113,7 @@ def initialize_knowledge_base(session: Session) -> int:
     表空时自动创建 9 条默认知识；失败不抛出（不阻断服务启动）。
     返回加载条数（失败返回 -1）。
     """
+    global _initialized
     try:
         with _lock:
             _index.clear()
@@ -122,6 +125,8 @@ def initialize_knowledge_base(session: Session) -> int:
             rows = list(session.scalars(select(MusicKnowledge)).all())
         for row in rows:
             _index_knowledge(row)
+        with _lock:
+            _initialized = True
         log.info("[RAG] 知识库初始化完成，共加载 %d 条知识", len(rows))
         return len(rows)
     except Exception as e:  # noqa: BLE001
@@ -130,21 +135,22 @@ def initialize_knowledge_base(session: Session) -> int:
 
 
 def ensure_initialized(session: Session) -> None:
-    """惰性初始化：索引为空时构建（检索/add 前调用）。"""
-    with _lock:
-        if _index:
-            return
+    """惰性初始化：未完成全量加载时构建（检索/add 前调用）。"""
+    if _initialized:
+        return
     initialize_knowledge_base(session)
 
 
 def rebuild_index(session: Session) -> int:
     """清空后全量重建（修复原版重复追加 bug）。"""
+    global _initialized
     log.info("[RAG] 开始重建知识库索引...")
     with _lock:
         _index.clear()
     rows = list(session.scalars(select(MusicKnowledge)).all())
     for row in rows:
         _index_knowledge(row)
+    _initialized = True
     log.info("[RAG] 知识库索引重建完成，共 %d 条", len(rows))
     return len(rows)
 

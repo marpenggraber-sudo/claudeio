@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import PlayHistory, UserPreference
-from app.schemas import MusicSongDto, TopArtist
+from app.schemas import TopArtist
 
 log = logging.getLogger(__name__)
 
@@ -74,13 +74,22 @@ def has_recommendation_history(session: Session, music_user_id: int) -> bool:
 
 
 def get_recent_song_ids(session: Session, music_user_id: int, limit: int) -> list[int]:
-    """只取完整播放的歌做推荐去重（避免过滤掉用户跳过的歌）。"""
-    seen: OrderedDict[int, None] = OrderedDict()
-    for item in find_completed_history(session, music_user_id):
-        seen.setdefault(item.song_id, None)
-        if len(seen) >= limit:
-            break
-    return list(seen)
+    """只取完整播放的歌做推荐去重（避免过滤掉用户跳过的歌）。
+
+    与原版一致：先取最近 limit 条，再去重（结果可能少于 limit）。
+    """
+    completed = find_completed_history(session, music_user_id)[:limit]
+    seen: list[int] = []
+    for item in completed:
+        if item.song_id not in seen:
+            seen.append(item.song_id)
+    return seen
+
+
+def clear_history(session: Session, music_user_id: int) -> None:
+    """清空用户的播放历史（前端"清空记录"功能；不清理偏好统计）。"""
+    session.query(PlayHistory).filter(PlayHistory.user_id == music_user_id).delete()
+    log.info("清空播放历史: userId=%s", music_user_id)
 
 
 def get_unique_recent_history(session: Session, music_user_id: int) -> list[PlayHistory]:
@@ -171,46 +180,3 @@ def analyze_user_preference(session: Session, music_user_id: int) -> dict:
         "recentPlaysCount": len(recent_history),
         "completedPlaysCount": sum(1 for p in recent_history if p.completed),
     }
-
-
-def generate_recommendations(
-    session: Session,
-    music_user_id: int,
-    count: int,
-    search_fn,
-) -> list[MusicSongDto]:
-    """基于偏好的个性化推荐（对应 generateRecommendations；search_fn 为搜索回调）。"""
-    top_artists = get_recommendation_keywords(session, music_user_id)
-    if not top_artists:
-        log.info("用户没有可用偏好，返回热门推荐: userId=%s", music_user_id)
-        return search_fn("热门音乐")[:count]
-
-    log.info("用户偏好艺术家: userId=%s, artists=%s", music_user_id, top_artists)
-
-    played_ids = {p.song_id for p in find_recent_history(session, music_user_id, 60)}
-    recommendations: list[MusicSongDto] = []
-    songs_per_artist = max(2, count // len(top_artists))
-
-    def pick(candidates: list[MusicSongDto], limit_n: int) -> list[MusicSongDto]:
-        picked: list[MusicSongDto] = []
-        for s in candidates:
-            if s.id in played_ids:
-                continue
-            if any(r.id == s.id for r in recommendations):
-                continue
-            picked.append(s)
-            if len(picked) >= limit_n:
-                break
-        return picked
-
-    for artist in top_artists:
-        recommendations.extend(pick(search_fn(artist), songs_per_artist))
-        if len(recommendations) >= count:
-            break
-
-    if len(recommendations) < count:
-        recommendations.extend(pick(search_fn("热门音乐"), count - len(recommendations)))
-
-    result = recommendations[:count]
-    log.info("生成个性化推荐结果: userId=%s, resultCount=%s", music_user_id, len(result))
-    return result

@@ -10,6 +10,7 @@ import time
 from sqlalchemy.orm import Session
 
 from app.cache_store import RedisCache
+from app.models import UserAccount
 from app.schemas import LoginResponse
 from app.store import find_user_by_account, save_user_cookie
 
@@ -33,8 +34,6 @@ def login(session: Session, cache: RedisCache, account: str, password: str, cook
 def register(session: Session, cache: RedisCache, account: str, password: str, cookie: str) -> LoginResponse:
     if find_user_by_account(session, account) is not None:
         return LoginResponse(user_id=None, message="用户名已存在")
-
-    from app.models import UserAccount
 
     music_user_id = int(time.time() * 1000)  # 时间戳伪 ID（与原版一致）
     user = UserAccount(

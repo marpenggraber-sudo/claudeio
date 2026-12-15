@@ -14,7 +14,7 @@ from app.cache_store import RedisCache
 from app.graph.builder import build_chat_graph
 from app.graph.prompts import GREETING_KEYWORDS_PROMPT, GREETING_PROMPT
 from app.models import AgentConversation
-from app.schemas import AgentReply, MusicSongDto
+from app.schemas import AgentReply
 from app.store import find_user_by_music_user_id, save_conversation
 
 log = logging.getLogger(__name__)

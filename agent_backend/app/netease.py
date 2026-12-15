@@ -105,7 +105,7 @@ def login_by_password(endpoint: str, params: dict[str, str]) -> dict[str, Any] |
         )
         return resp.json()
     except Exception as e:  # noqa: BLE001
-        log.error("密码登录失败: %s %s=%s, 错误: %s", endpoint, next(iter(params), ""), params.get(next(iter(params), "")), e)
+        log.error("密码登录失败: %s, 错误: %s", endpoint, e)
         return None
 
 
@@ -214,15 +214,10 @@ def parse_captcha_login_response(response: dict[str, Any] | None) -> tuple[bool,
         return False, None, f"解析响应失败: {e}"
 
 
-def parse_captcha_sent_response(response: dict[str, Any] | None) -> CaptchaSentResult:
+def parse_captcha_sent_response(response: dict[str, Any] | None) -> tuple[bool, str]:
+    """解析验证码发送响应，返回 (success, message)。"""
     code = (response or {}).get("code")
     message = (response or {}).get("message")
     if code == 200:
-        return CaptchaSentResult(True, message or "发送成功")
-    return CaptchaSentResult(False, message or "发送失败")
-
-
-class CaptchaSentResult:
-    def __init__(self, success: bool, message: str) -> None:
-        self.success = success
-        self.message = message
+        return True, message or "发送成功"
+    return False, message or "发送失败"
