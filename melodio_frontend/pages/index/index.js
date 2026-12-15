@@ -746,22 +746,23 @@ tapQueueItem: function (e) {
   const { queue, currentTrackIndex } = this.data;
   // 越界/非法防御：热重载或异步操作导致队列与渲染不同步时，不崩溃直接忽略
   if (!Number.isInteger(index) || index < 0 || index >= queue.length) return;
-  if (index === currentTrackIndex) return;
+  if (index === currentTrackIndex) {
+    // 点的是当前歌曲：暂停中则继续播放，否则不动
+    if (this.audio && this.audio.paused) this.audio.play();
+    return;
+  }
+  // 原地播放：不重排队列，只切换当前曲目
   const clicked = queue[index];
-  const above = queue.slice(0, index);
-  const below = queue.slice(index + 1);
-  const newQueue = [clicked, ...below, ...above];
   this.audio.stop();
   this.audio.src = '';
   this.setData({
-    queue: newQueue,
-    currentTrackIndex: 0,
+    currentTrackIndex: index,
     currentTrack: clicked.title + ' - ' + clicked.artist,
     showPlayerView: true,
-    swiperDuration: 0,  // 【新增】：进入时动画时长设为 0
-    playerTab: 0        // 【新增】：强制回归歌词页
+    swiperDuration: 0,
+    playerTab: 0
   }, () => {
-    this.loadAndPlayTrack(clicked, 0);
+    this.loadAndPlayTrack(clicked, index);
   });
 },
 
