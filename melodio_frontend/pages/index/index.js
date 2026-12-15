@@ -642,16 +642,21 @@ onShow: function () {
   },
 
   recordPlayCompletion: async function(completed) {
-    if (!this.data.playStartTime || !this.data.currentSong) {
+    // 先同步取走并清空 playStartTime，再发请求。
+    // 否则切歌时旧歌的异步上报会在新歌 onPlay（recordPlayStart）之后完成，
+    // 把新歌的开始时间清掉，导致新歌永远不会被记录；也会让同一首歌被记录两次。
+    const startTime = this.data.playStartTime;
+    if (!startTime || !this.data.currentSong) {
       return;
     }
+    this.setData({ playStartTime: null });
 
-    const duration = Math.floor((Date.now() - this.data.playStartTime) / 1000);
+    const duration = Math.floor((Date.now() - startTime) / 1000);
+    const song = this.data.currentSong;
     const userId = wx.getStorageSync('music_userId');
 
     if (duration < 5) {
       console.log('播放时长不足5秒，不记录');
-      this.setData({ playStartTime: null });
       return;
     }
 
@@ -659,14 +664,14 @@ onShow: function () {
     try {
       await api.recordPlayHistory({
         userId: Number(userId),
-        songId: this.data.currentSong.id,
-        songName: this.data.currentSong.name,
-        artist: this.data.currentSong.artist,
+        songId: song.id,
+        songName: song.name,
+        artist: song.artist,
         duration: duration,
         completed: completed
       });
 
-      console.log('播放记录已保存', this.data.currentSong);
+      console.log('播放记录已保存', song);
 
       // 播放记录保存成功后，处理状态
       // 如果用户正好正开着抽屉并且停留在历史记录页，直接静默刷新列表
@@ -679,8 +684,6 @@ onShow: function () {
     } catch (error) {
       console.error('播放记录保存失败', error);
     }
-
-    this.setData({ playStartTime: null });
   },
 
   playNext: function () { const { queue, currentTrackIndex } = this.data; if (!queue.length) return; const next = (currentTrackIndex + 1) % queue.length; const track = queue[next]; this.audio.stop(); this.audio.src = ''; this.setData({ currentTrackIndex: next, currentTrack: track.title + ' - ' + track.artist, lyricLines: [], currentLyricIndex: -1, currentTime: 0, duration: 0, currentTimeStr: '0:00', durationStr: '0:00' }, () => { this.loadAndPlayTrack(track, next); }); },

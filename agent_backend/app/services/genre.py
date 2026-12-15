@@ -68,7 +68,7 @@ def get_genre(session: Session, cache: RedisCache, song_id: int, song_name: str,
     row = session.scalar(
         select(PlayHistory)
         .where(PlayHistory.song_id == song_id, PlayHistory.genre.is_not(None))
-        .order_by(PlayHistory.created_at.desc())
+        .order_by(PlayHistory.created_at.desc(), PlayHistory.id.desc())
         .limit(1)
     )
     if row is not None and row.genre:

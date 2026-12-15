@@ -48,11 +48,12 @@ def record_play(
 
 def find_recent_history(session: Session, music_user_id: int, days: int) -> list[PlayHistory]:
     since = datetime.now() - timedelta(days=days)
+    # created_at 是秒级 TIMESTAMP，同秒内加 id 降序保证"最新在前"稳定
     return list(
         session.scalars(
             select(PlayHistory)
             .where(PlayHistory.user_id == music_user_id, PlayHistory.created_at >= since)
-            .order_by(PlayHistory.created_at.desc())
+            .order_by(PlayHistory.created_at.desc(), PlayHistory.id.desc())
         ).all()
     )
 
@@ -62,7 +63,7 @@ def find_completed_history(session: Session, music_user_id: int) -> list[PlayHis
         session.scalars(
             select(PlayHistory)
             .where(PlayHistory.user_id == music_user_id, PlayHistory.completed == True)  # noqa: E712
-            .order_by(PlayHistory.created_at.desc())
+            .order_by(PlayHistory.created_at.desc(), PlayHistory.id.desc())
         ).all()
     )
 
@@ -97,7 +98,7 @@ def get_unique_recent_history(session: Session, music_user_id: int) -> list[Play
     rows = session.scalars(
         select(PlayHistory)
         .where(PlayHistory.user_id == music_user_id)
-        .order_by(PlayHistory.created_at.desc())
+        .order_by(PlayHistory.created_at.desc(), PlayHistory.id.desc())
     ).all()
     seen: set[int] = set()
     result: list[PlayHistory] = []

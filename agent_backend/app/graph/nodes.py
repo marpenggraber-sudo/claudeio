@@ -71,7 +71,7 @@ def _load_conversation_history(session: Session, cache: RedisCache, user_id: int
     rows = session.scalars(
         select(AgentConversation)
         .where(AgentConversation.user_id == user.id)
-        .order_by(AgentConversation.created_at.desc())
+        .order_by(AgentConversation.created_at.desc(), AgentConversation.id.desc())
         .limit(10)
     ).all()
     if not rows:

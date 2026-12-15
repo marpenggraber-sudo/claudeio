@@ -109,7 +109,7 @@ def get_cached_recommend(
     row = session.scalar(
         select(RecommendCacheLog)
         .where(RecommendCacheLog.user_id == user.id)
-        .order_by(RecommendCacheLog.created_at.desc())
+        .order_by(RecommendCacheLog.created_at.desc(), RecommendCacheLog.id.desc())
         .limit(1)
     )
     if row is None:
@@ -150,7 +150,7 @@ def get_cached_conversation_history(
     rows = session.scalars(
         select(AgentConversation)
         .where(AgentConversation.user_id == user.id)
-        .order_by(AgentConversation.created_at.desc())
+        .order_by(AgentConversation.created_at.desc(), AgentConversation.id.desc())
         .limit(20)
     ).all()
     return [

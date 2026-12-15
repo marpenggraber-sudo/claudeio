@@ -54,7 +54,7 @@ def generate_greeting(session: Session, cache: RedisCache, user_id: int) -> Agen
             session.scalars(
                 select(AgentConversation)
                 .where(AgentConversation.user_id == user.id)
-                .order_by(AgentConversation.created_at.desc())
+                .order_by(AgentConversation.created_at.desc(), AgentConversation.id.desc())
                 .limit(10)
             ).all()
         )
