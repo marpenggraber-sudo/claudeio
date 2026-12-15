@@ -171,7 +171,7 @@
     
     <!-- ====== LYRICS DRAWER ====== -->
     <view class="drawer-mask {{showPlayerView ? 'open' : ''}}" bindtap="closePlayerView"></view>
-    <view class="lyrics-drawer {{showPlayerView ? 'open' : ''}}" catchtap>
+    <view class="lyrics-drawer {{showPlayerView ? 'open' : ''}}" catchtap="noop">
       
       <view class="drawer-header">
         <view class="player-tabs">

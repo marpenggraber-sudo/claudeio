@@ -25,3 +25,5 @@ agent_backend/**/__pycache__/
 temp_output.txt
 *.tmp
 *.log
+
+.docs/

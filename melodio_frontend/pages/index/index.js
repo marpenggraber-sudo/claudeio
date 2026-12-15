@@ -741,30 +741,43 @@ openPlayerView: function () {
   }
 },
 
-tapQueueItem: function (e) { 
-  const index = e.currentTarget.dataset.index; 
-  const { queue, currentTrackIndex } = this.data; 
-  if (index === currentTrackIndex) return; 
-  const above = queue.slice(0, index); 
-  const clicked = queue[index]; 
-  const below = queue.slice(index + 1); 
-  const newQueue = [clicked, ...below, ...above]; 
-  this.audio.stop(); 
-  this.audio.src = ''; 
-  this.setData({ 
-    queue: newQueue, 
-    currentTrackIndex: 0, 
-    currentTrack: clicked.title + ' - ' + clicked.artist, 
+tapQueueItem: function (e) {
+  const index = Number(e.currentTarget.dataset.index);
+  const { queue, currentTrackIndex } = this.data;
+  // 越界/非法防御：热重载或异步操作导致队列与渲染不同步时，不崩溃直接忽略
+  if (!Number.isInteger(index) || index < 0 || index >= queue.length) return;
+  if (index === currentTrackIndex) return;
+  const clicked = queue[index];
+  const above = queue.slice(0, index);
+  const below = queue.slice(index + 1);
+  const newQueue = [clicked, ...below, ...above];
+  this.audio.stop();
+  this.audio.src = '';
+  this.setData({
+    queue: newQueue,
+    currentTrackIndex: 0,
+    currentTrack: clicked.title + ' - ' + clicked.artist,
     showPlayerView: true,
     swiperDuration: 0,  // 【新增】：进入时动画时长设为 0
     playerTab: 0        // 【新增】：强制回归歌词页
-  }, () => { 
-    this.loadAndPlayTrack(clicked, 0); 
-  }); 
+  }, () => {
+    this.loadAndPlayTrack(clicked, 0);
+  });
 },
 
 
-  deleteQueueItem: function (e) { const index = e.currentTarget.dataset.index; const { queue, currentTrackIndex } = this.data; const newQueue = queue.filter((_, i) => i !== index); const newIndex = index < currentTrackIndex ? currentTrackIndex - 1 : currentTrackIndex; this.setData({ queue: newQueue, currentTrackIndex: Math.min(newIndex, newQueue.length - 1) }); },
+  deleteQueueItem: function (e) {
+    const index = Number(e.currentTarget.dataset.index);
+    const { queue, currentTrackIndex } = this.data;
+    if (!Number.isInteger(index) || index < 0 || index >= queue.length) return;
+    const newQueue = queue.filter((_, i) => i !== index);
+    // 队列清空时归位到 0，避免出现 -1 导致后续点击取到 undefined
+    const newIndex = newQueue.length ? Math.min(index < currentTrackIndex ? currentTrackIndex - 1 : currentTrackIndex, newQueue.length - 1) : 0;
+    this.setData({ queue: newQueue, currentTrackIndex: newIndex });
+  },
+
+  // 空处理：阻断事件冒泡用（抽屉容器 catchtap="noop"）
+  noop: function () {},
   toggleQueue: function () { const next = !this.data.showQueue; this.setData({ showQueue: next, queueHeight: next ? 120 : 0 }); },
 
   goToLogin: function () { 
@@ -969,6 +982,7 @@ onPlayerSwiperChange: function(e) {
   // 点击历史记录播放
   playHistoryItem: function(e) {
     const item = e.currentTarget.dataset.item;
+    if (!item || !item.songId) return; // 防御：数据不同步时忽略点击
     const track = {
       id: item.songId,
       title: item.songName,
