@@ -3,9 +3,6 @@
 .vscode/
 *.iml
 
-# Logs
-*.log
-
 # OS
 .DS_Store
 Thumbs.db
@@ -13,26 +10,18 @@ Thumbs.db
 # Claude
 .claude/
 
-# Backend (Maven/Java)
-target/
-*.class
-
 # Frontend (WeChat Mini Program)
 node_modules/
 
-# Temporary files
-temp_output.txt
-*.tmp
-
 # Assignment materials (local only)
 作业要求/
-
-# Environment specific configs
-application-local.properties
-application-dev.properties
-application.properties
 
 # Python backend
 agent_backend/.env
 agent_backend/**/__pycache__/
 .venv/
+
+# Temporary files
+temp_output.txt
+*.tmp
+*.log

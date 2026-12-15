@@ -244,7 +244,11 @@ def add_knowledge(
 
 
 def create_default_knowledge(session: Session) -> None:
-    """创建 9 条默认知识（与原 createDefaultKnowledge 逐字一致）。"""
+    """创建 9 条默认知识（与原 createDefaultKnowledge 逐字一致）。
+
+    修复原版缺陷：原版无条件追加，重复调用会产生重复条目；
+    这里按标题去重，已存在的默认知识跳过。
+    """
     log.info("[RAG] 创建默认音乐知识库...")
     defaults = [
         # 艺术家知识
@@ -278,6 +282,12 @@ def create_default_knowledge(session: Session) -> None:
          "优秀的歌单应该：1) 有明确的主题（如心情、场景、风格）；2) 歌曲之间有良好的过渡和节奏变化；3) 时长适中（通常30-60分钟）；4) 包含经典和新歌的平衡；5) 考虑听众的接受度。",
          "music_theory", "歌单,策划,编排"),
     ]
+    # scalars() 直接返回 title 字符串
+    existing_titles = set(session.scalars(select(MusicKnowledge.title)).all())
+    added = 0
     for title, content, knowledge_type, keywords in defaults:
+        if title in existing_titles:
+            continue
         add_knowledge(session, title, content, knowledge_type, keywords)
-    log.info("[RAG] 默认知识库创建完成")
+        added += 1
+    log.info("[RAG] 默认知识库创建完成（新增 %d 条，跳过已存在 %d 条）", added, len(defaults) - added)
