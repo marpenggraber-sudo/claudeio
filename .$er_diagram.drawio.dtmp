@@ -1,0 +1,301 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.6.6 Chrome/144.0.7559.236 Electron/40.8.4 Safari/537.36" version="29.6.6">
+  <diagram id="er-diagram" name="陈氏ER图">
+    <mxGraphModel dx="1323" dy="923" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="user_account" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1" value="用户账户&#xa;(user_account)" vertex="1">
+          <mxGeometry height="80" width="160" x="700" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="user_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;u&gt;用户ID (id)&lt;/u&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="560" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="music_user_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="网易用户ID" vertex="1">
+          <mxGeometry height="60" width="120" x="700" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="nickname" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="昵称" vertex="1">
+          <mxGeometry height="60" width="100" x="840" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="avatar_url" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="头像URL" vertex="1">
+          <mxGeometry height="60" width="100" x="560" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="account" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="账号" vertex="1">
+          <mxGeometry height="60" width="90" x="970" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="password" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="密码" vertex="1">
+          <mxGeometry height="60" width="100" x="910" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="user_cookie" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1" value="用户Cookie&#xa;(user_cookie)" vertex="1">
+          <mxGeometry height="80" width="160" x="1170" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="cookie_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;u&gt;ID&lt;/u&gt;" vertex="1">
+          <mxGeometry height="60" width="80" x="1170" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="cookie_ciphertext" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Cookie密文" vertex="1">
+          <mxGeometry height="60" width="100" x="1270" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="expires_at" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="过期时间" vertex="1">
+          <mxGeometry height="60" width="100" x="1350" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="play_history" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1" value="播放历史&#xa;(play_history)" vertex="1">
+          <mxGeometry height="80" width="160" x="711.49" y="734.1800000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="history_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;u&gt;ID&lt;/u&gt;" vertex="1">
+          <mxGeometry height="60" width="80" x="555" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="song_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="歌曲ID" vertex="1">
+          <mxGeometry height="60" width="90" x="555" y="804.1800000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="song_name" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="歌曲名称" vertex="1">
+          <mxGeometry height="60" width="90" x="651.49" y="844.1800000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="artist" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="艺术家" vertex="1">
+          <mxGeometry height="60" width="90" x="761.49" y="864.1800000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="play_duration" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="播放时长" vertex="1">
+          <mxGeometry height="60" width="90" x="871.49" y="844.1800000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="completed" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="是否完成" vertex="1">
+          <mxGeometry height="60" width="90" x="910" y="784.1800000000001" as="geometry" />
+        </mxCell>
+        <mxCell id="genre" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="音乐风格" vertex="1">
+          <mxGeometry height="60" width="90" x="915" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="user_preference" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1" value="用户偏好&#xa;(user_preference)" vertex="1">
+          <mxGeometry height="80" width="160" x="300" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="pref_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;u&gt;ID&lt;/u&gt;" vertex="1">
+          <mxGeometry height="60" width="80" x="200" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="pref_artist" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="艺术家" vertex="1">
+          <mxGeometry height="60" width="90" x="160" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="play_count" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="播放次数" vertex="1">
+          <mxGeometry height="60" width="90" x="200" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="last_played_at" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="最后播放" vertex="1">
+          <mxGeometry height="60" width="90" x="310" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="recommend_cache" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1" value="推荐缓存&#xa;(recommend_cache_log)" vertex="1">
+          <mxGeometry height="80" width="180" x="300" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="cache_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;u&gt;ID&lt;/u&gt;" vertex="1">
+          <mxGeometry height="60" width="80" x="200" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="query_text" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="查询文本" vertex="1">
+          <mxGeometry height="60" width="90" x="160" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="songs_json" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="歌曲JSON" vertex="1">
+          <mxGeometry height="60" width="90" x="170" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="agent_conversation" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1" value="AI对话&#xa;(agent_conversation)" vertex="1">
+          <mxGeometry height="80" width="160" x="1290" y="654.18" as="geometry" />
+        </mxCell>
+        <mxCell id="conv_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;u&gt;ID&lt;/u&gt;" vertex="1">
+          <mxGeometry height="60" width="80" x="1340" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="role" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="角色" vertex="1">
+          <mxGeometry height="60" width="80" x="1220" y="570" as="geometry" />
+        </mxCell>
+        <mxCell id="content" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="内容" vertex="1">
+          <mxGeometry height="60" width="80" x="1330" y="770" as="geometry" />
+        </mxCell>
+        <mxCell id="has_cookie" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="拥有" vertex="1">
+          <mxGeometry height="60" width="100" x="1020" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="has_history" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="产生" vertex="1">
+          <mxGeometry height="60" width="100" x="741.49" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="has_preference" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="形成" vertex="1">
+          <mxGeometry height="60" width="100" x="545" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="has_recommend" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="生成" vertex="1">
+          <mxGeometry height="60" width="100" x="530" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="has_conversation" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="进行" vertex="1">
+          <mxGeometry height="60" width="100" x="1120" y="674.18" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" edge="1" parent="1" source="user_account" target="user_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" edge="1" parent="1" source="user_account" target="music_user_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" edge="1" parent="1" source="user_account" target="nickname">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge4" edge="1" parent="1" source="user_account" target="avatar_url">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge5" edge="1" parent="1" source="user_account" target="account">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge6" edge="1" parent="1" source="user_account" target="password">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge7" edge="1" parent="1" source="user_cookie" target="cookie_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge8" edge="1" parent="1" source="user_cookie" target="cookie_ciphertext">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge9" edge="1" parent="1" source="user_cookie" target="expires_at">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge10" edge="1" parent="1" source="play_history" style="entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="history_id">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge11" edge="1" parent="1" source="play_history" style="entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="song_id">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="649.2950268527047" y="804.9248590588747" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge12" edge="1" parent="1" source="play_history" target="song_name">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge13" edge="1" parent="1" source="play_history" target="artist">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge14" edge="1" parent="1" source="play_history" target="play_duration">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge15" edge="1" parent="1" source="play_history" target="completed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge16" edge="1" parent="1" source="play_history" style="entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="genre">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="898.2561925210991" y="730.0008858533383" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge17" edge="1" parent="1" source="user_preference" target="pref_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge18" edge="1" parent="1" source="user_preference" target="pref_artist">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge19" edge="1" parent="1" source="user_preference" target="play_count">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge20" edge="1" parent="1" source="user_preference" target="last_played_at">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge21" edge="1" parent="1" source="recommend_cache" target="cache_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge22" edge="1" parent="1" source="recommend_cache" target="query_text">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge23" edge="1" parent="1" source="recommend_cache" target="songs_json">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge24" edge="1" parent="1" source="agent_conversation" target="conv_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge25" edge="1" parent="1" source="agent_conversation" target="role">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge26" edge="1" parent="1" source="agent_conversation" target="content">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge27" edge="1" parent="1" source="user_account" target="has_cookie" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge28" edge="1" parent="1" source="has_cookie" target="user_cookie" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge29" edge="1" parent="1" source="user_account" target="has_history" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge30" edge="1" parent="1" source="has_history" target="play_history" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge31" edge="1" parent="1" source="user_account" target="has_preference" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge32" edge="1" parent="1" source="has_preference" target="user_preference" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge33" edge="1" parent="1" source="user_account" target="has_recommend" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge34" edge="1" parent="1" source="has_recommend" target="recommend_cache" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge35" edge="1" parent="1" source="user_account" target="has_conversation" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge36" edge="1" parent="1" source="has_conversation" target="agent_conversation" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="music_knowledge" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1" value="音乐知识&#xa;(music_knowledge)" vertex="1">
+          <mxGeometry height="80" width="180" x="375" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="knowledge_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;u&gt;ID&lt;/u&gt;" vertex="1">
+          <mxGeometry height="60" width="80" x="200" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="knowledge_title" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="标题" vertex="1">
+          <mxGeometry height="60" width="90" x="170" y="985" as="geometry" />
+        </mxCell>
+        <mxCell id="knowledge_content" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="内容" vertex="1">
+          <mxGeometry height="60" width="90" x="210" y="1065" as="geometry" />
+        </mxCell>
+        <mxCell id="knowledge_type" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="知识类型" vertex="1">
+          <mxGeometry height="60" width="90" x="320" y="1065" as="geometry" />
+        </mxCell>
+        <mxCell id="knowledge_keywords" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="关联关键词" vertex="1">
+          <mxGeometry height="60" width="90" x="510" y="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="rank_cache" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;fontStyle=1" value="排行榜缓存&#xa;(rank_cache)" vertex="1">
+          <mxGeometry height="80" width="180" x="1230" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="rank_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="&lt;u&gt;ID&lt;/u&gt;" vertex="1">
+          <mxGeometry height="60" width="80" x="1130" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="rank_type" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="榜单类型" vertex="1">
+          <mxGeometry height="60" width="90" x="1100" y="985" as="geometry" />
+        </mxCell>
+        <mxCell id="rank_songs_json" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="歌曲JSON" vertex="1">
+          <mxGeometry height="60" width="90" x="1150" y="1065" as="geometry" />
+        </mxCell>
+        <mxCell id="rank_updated_at" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="更新时间" vertex="1">
+          <mxGeometry height="60" width="90" x="1290" y="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="genre_source" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="风格来源" vertex="1">
+          <mxGeometry height="60" width="90" x="970" y="710" as="geometry" />
+        </mxCell>
+        <mxCell id="edge37" edge="1" parent="1" source="music_knowledge" target="knowledge_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge38" edge="1" parent="1" source="music_knowledge" target="knowledge_title">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge39" edge="1" parent="1" source="music_knowledge" target="knowledge_content">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge40" edge="1" parent="1" source="music_knowledge" target="knowledge_type">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge41" edge="1" parent="1" source="music_knowledge" target="knowledge_keywords">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge42" edge="1" parent="1" source="rank_cache" target="rank_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge43" edge="1" parent="1" source="rank_cache" target="rank_type">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge44" edge="1" parent="1" source="rank_cache" target="rank_songs_json">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge45" edge="1" parent="1" source="rank_cache" target="rank_updated_at">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge46" edge="1" parent="1" source="play_history" target="genre_source">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
