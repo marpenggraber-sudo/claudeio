@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 环境配置（与原 Java 版 application.yml 同理，不入库）
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# 日志与临时文件
+*.log
+.pytest_cache/

@@ -31,3 +31,8 @@ temp_output.txt
 application-local.properties
 application-dev.properties
 application.properties
+
+# Python backend
+agent_backend/.env
+agent_backend/**/__pycache__/
+.venv/
