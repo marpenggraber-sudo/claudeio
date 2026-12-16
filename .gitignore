@@ -26,4 +26,4 @@ temp_output.txt
 *.tmp
 *.log
 
-.docs/
+docs/
